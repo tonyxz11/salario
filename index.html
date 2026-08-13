@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#126B38">
+<title>Meu Dinheiro - Tony</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#151515;font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(135deg,#0b512a,#239650);color:white;padding:25px 16px}
+.container{max-width:1100px;margin:auto;padding:0 14px}.topo{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.topo h1{margin:0;font-size:30px}.topo p{margin:6px 0 0;opacity:.9}.saldo{background:#ffffff22;border:1px solid #ffffff55;border-radius:15px;padding:13px 18px;min-width:210px}.saldo small{display:block}.saldo strong{font-size:27px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0}nav button{border:0;background:#e2e9e5;padding:11px 15px;border-radius:11px;font-weight:bold;white-space:nowrap;cursor:pointer}nav button.active{background:#111;color:white}
+.aba{display:none}.aba.ativa{display:block}.card{background:white;border:1px solid #dce5df;border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 4px 15px #00000008}
+.card h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{border:1px solid #dce5df;border-radius:13px;padding:14px}.stat strong{display:block;font-size:21px;margin-top:5px}
+.pagamentos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pagamento{border:2px solid #dce5df;border-radius:15px;padding:17px;cursor:pointer;background:white;transition:.2s}.pagamento:hover{border-color:#126b38;transform:translateY(-2px)}.pagamento .data{color:#126b38;font-weight:bold}.pagamento .valor{font-size:27px;font-weight:900;margin:6px 0}
+.ciclo{border:2px solid #dce5df;border-radius:16px;padding:17px;margin-bottom:15px}.ciclo-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ciclo-topo h3{margin:0;font-size:21px}
+.badge{background:#e9f7ed;color:#126b38;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:bold}.categorias{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.categoria{border:1px solid #dce5df;border-radius:13px;padding:13px}.categoria h4{margin:0 0 6px}.valor{font-size:22px;font-weight:900}.pequeno{font-size:13px;color:#68746d}
+.progress{width:100%;height:9px;background:#e8eeea;border-radius:20px;overflow:hidden;margin:9px 0}.progress-bar{height:100%;background:#239650;width:0%;transition:.3s}
+.conselho{padding:14px;border-radius:12px;background:#edf7f0;color:#155c31;font-weight:bold;line-height:1.5}.conselho.amarelo{background:#fff7df;color:#785900}.conselho.vermelho{background:#fee9e6;color:#9d2f25}
+.explicacao{background:#f4f7f5;border-radius:12px;padding:14px;line-height:1.6;font-size:14px}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #cdd8d1;border-radius:10px;background:white;font-size:15px}
+button.principal{width:100%;margin-top:13px;padding:13px;border:0;border-radius:11px;background:#126b38;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+.historico{border-bottom:1px solid #edf0ee;padding:13px 0;display:flex;justify-content:space-between;gap:10px}.historico:last-child{border-bottom:0}.historico strong{white-space:nowrap}
+.excluir{border:0;background:#fee9e6;color:#a62f23;border-radius:7px;padding:5px 9px;font-size:11px;cursor:pointer}footer{text-align:center;padding:30px;color:#126b38;font-weight:bold}
+@media(max-width:850px){.topo{flex-direction:column;align-items:flex-start}.saldo{width:100%}.grid,.pagamentos{grid-template-columns:1fr}.grid4,.categorias{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+@media(max-width:500px){.grid4,.categorias{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="container topo"><div><h1>💰 MEU DINHEIRO</h1><p>Controle cada pagamento separadamente.</p></div><div class="saldo"><small>SALDO LIVRE</small><strong id="saldoLivre">R$ 0,00</strong></div></div></header>
+<main class="container">
+<nav>
+<button class="active" onclick="abrirAba('inicio',this)">🏠 Início</button>
+<button onclick="abrirAba('receber',this)">💸 Recebi</button>
+<button onclick="abrirAba('gasto',this)">🧾 Registrar gasto</button>
+<button onclick="abrirAba('historico',this)">📋 Histórico</button>
+</nav>
+
+<section id="inicio" class="aba ativa">
+<div class="card"><h2>📊 Visão geral</h2><div class="grid4">
+<div class="stat">Recebido<strong id="totalRecebido">R$ 0,00</strong></div>
+<div class="stat">Gastos<strong id="totalGastos">R$ 0,00</strong></div>
+<div class="stat">Cofre<strong id="totalCofre">R$ 0,00</strong></div>
+<div class="stat">Disponível<strong id="totalDisponivel">R$ 0,00</strong></div>
+</div></div>
+
+<div class="card"><h2>📅 Seus pagamentos</h2><div id="ciclos"><div class="conselho">Ainda não existe nenhum pagamento registrado.<br><br>Quando o dinheiro cair, entre em <b>Recebi</b> e registre.</div></div></div>
+
+<div class="card"><h2>🧠 Como dividir seu dinheiro</h2><div class="grid">
+<div class="explicacao"><b>🎮 LAZER — R$ 200</b><br><br>Use para coisas que você quer fazer, mas que não são obrigatórias.<br><br>🍔 Lanche<br>🎬 Cinema<br>🎮 Jogo<br>🥤 Refrigerante<br>🎉 Passeio<br><br><b>Quando acabar, acabou.</b></div>
+<div class="explicacao"><b>🏠 NECESSIDADES — R$ 600</b><br><br>Dinheiro para as contas e necessidades da casa.<br><br>💡 Energia<br>📱 Celular<br>🛒 Mercado<br>🚍 Transporte<br>👨‍👩‍👦 Necessidades da família<br><br><b>Esse dinheiro vem antes do lazer.</b></div>
+<div class="explicacao"><b>🚨 EMERGÊNCIA — R$ 250</b><br><br>Dinheiro para uma situação realmente inesperada.<br><br>Exemplo: 👶 seu filho precisa de fraldas e você não tem dinheiro disponível.<br><br>🩹 Farmácia urgente<br>🚗 Problema inesperado<br>🏠 Emergência em casa<br><br><b>Não é dinheiro para lazer.</b></div>
+<div class="explicacao"><b>🔒 COFRE — R$ 327</b><br><br>Esse é o dinheiro que você decidiu guardar.<br><br>🎯 Pode ser usado futuramente para seu objetivo, algo importante para a família ou para construir patrimônio.<br><br><b>Quanto menos mexer, melhor.</b></div>
+<div class="explicacao"><b>🍽️ VALE-ALIMENTAÇÃO — R$ 272</b><br><br>Fica separado do dinheiro normal.<br><br>🍚 Arroz<br>🥩 Carne<br>🥛 Leite<br>🍞 Pão<br>🛒 Mercado<br><br><b>O VA pode aliviar bastante as despesas da casa.</b></div>
+</div></div>
+<div class="card"><h2>💡 Conselho</h2><div id="conselho" class="conselho">Registre cada gasto. Até R$ 2 ou R$ 5. Pequenos gastos também somam.</div></div>
+</section>
+
+<section id="receber" class="aba">
+<div class="card"><h2>💸 Qual pagamento caiu?</h2><p>Clique somente quando o dinheiro realmente cair.</p>
+<div class="pagamentos">
+<div class="pagamento" onclick="registrarPagamento('Bolsa Família',750,'22/08/2026')"><div class="data">22/08/2026</div><div class="valor">R$ 750</div><b>🏠 Bolsa Família</b></div>
+<div class="pagamento" onclick="registrarPagamento('Jovem Aprendiz',627,'01/09/2026')"><div class="data">01/09/2026</div><div class="valor">R$ 627</div><b>💼 Jovem Aprendiz</b></div>
+<div class="pagamento" onclick="registrarPagamento('Vale-alimentação',272,'01/09/2026')"><div class="data">01/09/2026</div><div class="valor">R$ 272</div><b>🍽️ Vale-alimentação</b></div>
+</div></div>
+<div id="resultadoPagamento" class="card" style="display:none"></div>
+</section>
+
+<section id="gasto" class="aba">
+<div class="card"><h2>🧾 Registrar gasto</h2><p>Escolha o pagamento de onde saiu o dinheiro.</p>
+<div class="form">
+<div><label>Pagamento</label><select id="cicloGasto"><option value="">Selecione o pagamento</option></select></div>
+<div><label>Categoria</label><select id="categoriaGasto"><option value="Lazer">🎮 Lazer</option><option value="Necessidades">🏠 Necessidades</option><option value="Emergência">🚨 Emergência</option><option value="VA">🍽️ Vale-alimentação</option></select></div>
+<div><label>Valor</label><input id="valorGasto" type="number" step="0.01" placeholder="Ex.: 35,00"></div>
+<div><label>Com o que gastou?</label><input id="descricaoGasto" placeholder="Ex.: lanche, fralda, energia..."></div>
+<div><label>Data</label><input id="dataGasto" type="date"></div>
+</div>
+<div id="previsao" class="conselho" style="margin-top:14px">Selecione o pagamento e digite o valor.</div>
+<button class="principal" onclick="registrarGasto()">✅ CONFIRMAR GASTO</button>
+</div>
+</section>
+
+<section id="historico" class="aba"><div class="card"><h2>📋 Histórico</h2><div id="historicoLista"><p class="pequeno">Nenhum movimento ainda.</p></div></div></section>
+</main>
+<footer>INICIANDO UMA VIDA MELHOR 🙏🏽<br><small>Um real de cada vez.</small></footer>
+
+<script>
+const ORCAMENTO={Lazer:200, Necessidades:600, Emergência:250, Cofre:327};
+let dados=JSON.parse(localStorage.getItem("TonyFinanceiroCiclos")||'{"ciclos":[],"gastos":[]}');
+
+function dinheiro(valor){return Number(valor||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function salvar(){localStorage.setItem("TonyFinanceiroCiclos",JSON.stringify(dados));}
+
+function abrirAba(id,botao){
+ document.querySelectorAll(".aba").forEach(a=>a.classList.remove("ativa"));
+ document.getElementById(id).classList.add("ativa");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ botao.classList.add("active"); atualizar();
+}
+
+function registrarPagamento(nome,valor,data){
+ if(dados.ciclos.some(c=>c.nome===nome&&c.data===data)){alert("Esse pagamento já foi registrado.");return;}
+ if(nome==="Vale-alimentação"){
+  dados.ciclos.push({id:Date.now(),nome,valor,data,tipo:"VA",categorias:{VA:{limite:valor,gasto:0}}});
+ }else{
+  let fator=valor/1377;
+  dados.ciclos.push({id:Date.now(),nome,valor,data,tipo:"NORMAL",categorias:{
+   Lazer:{limite:ORCAMENTO.Lazer*fator,gasto:0},
+   Necessidades:{limite:ORCAMENTO.Necessidades*fator,gasto:0},
+   Emergência:{limite:ORCAMENTO.Emergência*fator,gasto:0},
+   Cofre:{limite:ORCAMENTO.Cofre*fator,gasto:0}
+  }});
+ }
+ salvar(); mostrarPagamentoRegistrado(nome,valor); atualizar();
+}
+
+function mostrarPagamentoRegistrado(nome,valor){
+ const ultimo=dados.ciclos[dados.ciclos.length-1];
+ const resultado=document.getElementById("resultadoPagamento");
+ resultado.style.display="block";
+ if(ultimo.tipo==="VA"){
+  resultado.innerHTML=`<h2>🍽️ VALE-ALIMENTAÇÃO REGISTRADO</h2><p>Entraram <b>${dinheiro(valor)}</b>.</p><div class="conselho">Esse valor fica separado do seu dinheiro normal.<br><br>Use principalmente para alimentação.</div>`;
+ }else{
+  const c=ultimo.categorias;
+  resultado.innerHTML=`<h2>✅ ${nome} REGISTRADO</h2><p>Entraram <b>${dinheiro(valor)}</b>.</p><div class="categorias">
+  <div class="categoria"><h4>🎮 Lazer</h4><div class="valor">${dinheiro(c.Lazer.limite)}</div><div class="pequeno">limite deste pagamento</div></div>
+  <div class="categoria"><h4>🏠 Necessidades</h4><div class="valor">${dinheiro(c.Necessidades.limite)}</div><div class="pequeno">contas e necessidades</div></div>
+  <div class="categoria"><h4>🚨 Emergência</h4><div class="valor">${dinheiro(c.Emergência.limite)}</div><div class="pequeno">somente emergência</div></div>
+  <div class="categoria"><h4>🔒 Cofre</h4><div class="valor">${dinheiro(c.Cofre.limite)}</div><div class="pequeno">dinheiro para guardar</div></div>
+  </div><br><div class="conselho">💡 Agora você pode registrar os gastos deste pagamento. O site vai descontar somente deste ciclo.</div>`;
+ }
+}
+
+function gastoDoCiclo(cicloId,categoria){return dados.gastos.filter(g=>g.cicloId===cicloId&&g.categoria===categoria).reduce((t,g)=>t+g.valor,0);}
+
+function registrarGasto(){
+ const cicloId=Number(document.getElementById("cicloGasto").value);
+ const categoria=document.getElementById("categoriaGasto").value;
+ const valor=parseFloat(document.getElementById("valorGasto").value);
+ const descricao=document.getElementById("descricaoGasto").value.trim();
+ const data=document.getElementById("dataGasto").value;
+ if(!cicloId){alert("Escolha de qual pagamento saiu o dinheiro.");return;}
+ if(!valor||valor<=0){alert("Digite um valor válido.");return;}
+ if(!descricao){alert("Digite com o que você gastou.");return;}
+ const ciclo=dados.ciclos.find(c=>c.id===cicloId);
+ if(!ciclo){alert("Pagamento não encontrado.");return;}
+ if(ciclo.tipo==="VA"&&categoria!=="VA"){alert("Esse pagamento é Vale-alimentação. Use a categoria VA.");return;}
+ if(ciclo.tipo==="NORMAL"&&categoria==="VA"){alert("O VA possui um pagamento separado.");return;}
+ const limite=ciclo.categorias[categoria].limite;
+ const gastoAtual=gastoDoCiclo(cicloId,categoria);
+ const restante=limite-gastoAtual;
+ if(valor>restante){alert("⚠️ Esse gasto ultrapassa o dinheiro disponível nessa categoria para este pagamento.");return;}
+ dados.gastos.push({id:Date.now(),cicloId,categoria,valor,descricao,data});
+ salvar();
+ document.getElementById("valorGasto").value="";
+ document.getElementById("descricaoGasto").value="";
+ atualizar();
+ alert("✅ Gasto registrado! Ele foi descontado somente do pagamento escolhido.");
+}
+
+function atualizar(){atualizarSaldo();atualizarCiclos();atualizarSelectGastos();atualizarHistorico();atualizarConselho();}
+
+function atualizarSaldo(){
+ let recebido=0,gasto=0,cofre=0;
+ dados.ciclos.forEach(c=>recebido+=c.valor);
+ dados.gastos.forEach(g=>gasto+=g.valor);
+ dados.ciclos.forEach(c=>{if(c.tipo==="NORMAL")cofre+=c.categorias.Cofre.limite;});
+ const disponivel=recebido-gasto-cofre;
+ document.getElementById("totalRecebido").textContent=dinheiro(recebido);
+ document.getElementById("totalGastos").textContent=dinheiro(gasto);
+ document.getElementById("totalCofre").textContent=dinheiro(cofre);
+ document.getElementById("totalDisponivel").textContent=dinheiro(disponivel);
+ document.getElementById("saldoLivre").textContent=dinheiro(disponivel);
+}
+
+function atualizarCiclos(){
+ const area=document.getElementById("ciclos");
+ if(!dados.ciclos.length){area.innerHTML='<div class="conselho">Ainda não existe nenhum pagamento registrado.<br><br>Quando o dinheiro cair, vá em <b>Recebi</b> e registre.</div>';return;}
+ area.innerHTML=dados.ciclos.slice().reverse().map(ciclo=>{
+  if(ciclo.tipo==="VA"){
+   const gasto=gastoDoCiclo(ciclo.id,"VA"),restante=ciclo.categorias.VA.limite-gasto,percentual=Math.min(100,(gasto/ciclo.categorias.VA.limite)*100);
+   return `<div class="ciclo"><div class="ciclo-topo"><h3>🍽️ ${ciclo.nome}</h3><span class="badge">${ciclo.data}</span></div><p>Recebido: <b>${dinheiro(ciclo.valor)}</b></p><div class="categoria"><h4>🍽️ Alimentação</h4><div class="valor">${dinheiro(restante)}</div><div class="pequeno">disponível</div><div class="progress"><div class="progress-bar" style="width:${percentual}%"></div></div></div></div>`;
+  }
+  const categorias=["Lazer","Necessidades","Emergência","Cofre"]; let html="";
+  categorias.forEach(cat=>{
+   const limite=ciclo.categorias[cat].limite,gasto=gastoDoCiclo(ciclo.id,cat),restante=limite-gasto,percentual=Math.min(100,(gasto/limite)*100);
+   const emoji=cat==="Lazer"?"🎮":cat==="Necessidades"?"🏠":cat==="Emergência"?"🚨":"🔒";
+   html+=`<div class="categoria"><h4>${emoji} ${cat}</h4><div class="valor">${dinheiro(restante)}</div><div class="pequeno">${cat==="Cofre"?"valor para guardar":"disponível"}</div><div class="progress"><div class="progress-bar" style="width:${percentual}%"></div></div><div class="pequeno">Usado: ${dinheiro(gasto)}</div></div>`;
+  });
+  return `<div class="ciclo"><div class="ciclo-topo"><h3>💰 ${ciclo.nome}</h3><span class="badge">${ciclo.data}</span></div><p>Recebido: <b>${dinheiro(ciclo.valor)}</b></p><div class="categorias">${html}</div></div>`;
+ }).join("");
+}
+
+function atualizarSelectGastos(){
+ const select=document.getElementById("cicloGasto"),valorAtual=select.value;
+ select.innerHTML='<option value="">Selecione o pagamento</option>';
+ dados.ciclos.slice().reverse().forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.id;option.textContent=`${c.nome} — ${c.data} — ${dinheiro(c.valor)}`;
+  select.appendChild(option);
+ });
+ if(dados.ciclos.some(c=>String(c.id)===valorAtual))select.value=valorAtual;
+}
+
+function atualizarHistorico(){
+ const lista=document.getElementById("historicoLista");
+ if(!dados.gastos.length){lista.innerHTML='<p class="pequeno">Nenhum gasto registrado ainda.</p>';return;}
+ lista.innerHTML=dados.gastos.slice().reverse().map(g=>{
+  const ciclo=dados.ciclos.find(c=>c.id===g.cicloId);
+  return `<div class="historico"><div><b>${g.descricao}</b><br><small>${g.data||"Sem data"} • ${g.categoria}<br>Pagamento: ${ciclo?ciclo.nome:"Desconhecido"}</small></div><div><strong>-${dinheiro(g.valor)}</strong><br><button class="excluir" onclick="excluirGasto(${g.id})">Excluir</button></div></div>`;
+ }).join("");
+}
+
+function excluirGasto(id){
+ if(!confirm("Deseja realmente excluir este gasto?"))return;
+ dados.gastos=dados.gastos.filter(g=>g.id!==id);salvar();atualizar();
+}
+
+function atualizarConselho(){
+ const conselho=document.getElementById("conselho");
+ if(!dados.ciclos.length){conselho.innerHTML="💡 Quando receber, registre o pagamento antes de começar a gastar.";return;}
+ const ultimo=dados.ciclos[dados.ciclos.length-1];
+ if(ultimo.tipo==="NORMAL"){
+  const emergencia=ultimo.categorias.Emergência.limite-gastoDoCiclo(ultimo.id,"Emergência");
+  const lazer=ultimo.categorias.Lazer.limite-gastoDoCiclo(ultimo.id,"Lazer");
+  if(emergencia<=ultimo.categorias.Emergência.limite*.3){conselho.className="conselho vermelho";conselho.innerHTML="🚨 A reserva deste pagamento está ficando baixa. Evite usar emergência para coisas que podem esperar.";return;}
+  if(lazer<=ultimo.categorias.Lazer.limite*.25){conselho.className="conselho amarelo";conselho.innerHTML="🟡 O lazer deste pagamento está quase acabando. Segure um pouco os gastos.";return;}
+ }
+ conselho.className="conselho";conselho.innerHTML="🟢 Continue registrando tudo. Assim você sempre saberá exatamente para onde seu dinheiro foi.";
+}
+
+document.getElementById("dataGasto").value=new Date().toISOString().slice(0,10);
+atualizar();
+</script>
+</body>
+</html>
